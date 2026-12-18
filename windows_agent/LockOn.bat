@@ -12,17 +12,16 @@ echo.
 :: ── Find Python (try every possible way) ────
 set PY=
 
+if exist "%LOCALAPPDATA%\Programs\Python Launcher\py.exe" (set "PY=%LOCALAPPDATA%\Programs\Python Launcher\py.exe"& goto :ok)
+
 py --version >nul 2>&1 && (set PY=py& goto :ok)
 python --version >nul 2>&1 && (set PY=python& goto :ok)
 python3 --version >nul 2>&1 && (set PY=python3& goto :ok)
 
 if exist "C:\Windows\py.exe" (set PY=C:\Windows\py.exe& goto :ok)
-if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (set PY=%LOCALAPPDATA%\Programs\Python\Python312\python.exe& goto :ok)
-if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" (set PY=%LOCALAPPDATA%\Programs\Python\Python311\python.exe& goto :ok)
-if exist "%LOCALAPPDATA%\Programs\Python\Python310\python.exe" (set PY=%LOCALAPPDATA%\Programs\Python\Python310\python.exe& goto :ok)
-if exist "C:\Python312\python.exe" (set PY=C:\Python312\python.exe& goto :ok)
-if exist "C:\Python311\python.exe" (set PY=C:\Python311\python.exe& goto :ok)
-if exist "C:\Python310\python.exe" (set PY=C:\Python310\python.exe& goto :ok)
+if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (set "PY=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"& goto :ok)
+if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" (set "PY=%LOCALAPPDATA%\Programs\Python\Python311\python.exe"& goto :ok)
+if exist "%LOCALAPPDATA%\Programs\Python\Python310\python.exe" (set "PY=%LOCALAPPDATA%\Programs\Python\Python310\python.exe"& goto :ok)
 
 color 0C
 echo  ERROR: Python not found anywhere.
