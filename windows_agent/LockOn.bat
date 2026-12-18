@@ -1,6 +1,7 @@
 @echo off
-title LockOn Launcher
+title LockOn
 color 0A
+cd /d "%~dp0"
 
 echo.
 echo  ========================================
@@ -9,71 +10,60 @@ echo  ========================================
 echo.
 
 :: ── Find Python ─────────────────────────────
-set PY_CMD=
-where py >nul 2>&1 && set PY_CMD=py && goto :found_python
-where python3 >nul 2>&1 && set PY_CMD=python3 && goto :found_python
-where python >nul 2>&1 && set PY_CMD=python && goto :found_python
+set PY=
+where py >nul 2>&1 && (set PY=py& goto :ok)
+where python3 >nul 2>&1 && (set PY=python3& goto :ok)
+where python >nul 2>&1 && (set PY=python& goto :ok)
 
 color 0C
-echo.
-echo  ERROR: Python is not installed or not in PATH.
-echo.
-echo  Download Python from https://www.python.org/downloads/
-echo  During install, CHECK "Add Python to PATH"
-echo.
+echo  ERROR: Python not found.
+echo  Download from https://www.python.org/downloads/
+echo  CHECK "Add Python to PATH" during install.
 pause
 exit /b 1
 
-:found_python
-echo  Found Python: %PY_CMD%
+:ok
+echo  Python: %PY%
 
 :: ── Config ──────────────────────────────────
 set LOCKON_MAC_HOST=192.168.1.8
 set LOCKON_MAC_PORT=8000
 
-:: ── Check connection to Mac ─────────────────
-echo  [1/4] Checking connection to Mac (%LOCKON_MAC_HOST%)...
+:: ── Check Mac ───────────────────────────────
+echo  Checking Mac (%LOCKON_MAC_HOST%)...
 ping -n 1 -w 2000 %LOCKON_MAC_HOST% >nul 2>&1
 if errorlevel 1 (
     color 0C
-    echo.
     echo  ERROR: Cannot reach Mac at %LOCKON_MAC_HOST%
-    echo  Make sure both PCs are on the same Wi-Fi.
-    echo  If your Mac IP changed, edit this file and
-    echo  update LOCKON_MAC_HOST above.
-    echo.
+    echo  Same Wi-Fi? Edit this file to change the IP.
     pause
     exit /b 1
 )
-echo  OK - Mac is reachable
+echo  Mac is reachable.
 
-:: ── Open dashboard in browser ───────────────
-echo  [2/4] Opening dashboard in browser...
+:: ── Open dashboard ──────────────────────────
 start "" "http://%LOCKON_MAC_HOST%:5174"
+echo  Dashboard opened in browser.
 
-:: ── Start the screen capture agent ──────────
-echo  [3/4] Starting screen capture agent...
-cd /d "%~dp0"
-start "LockOn Agent" cmd /k "set LOCKON_MAC_HOST=%LOCKON_MAC_HOST% && set LOCKON_MAC_PORT=%LOCKON_MAC_PORT% && %PY_CMD% agent.py"
+:: ── Start agent in background ───────────────
+echo  Starting agent...
+start /b "" %PY% agent.py >nul 2>&1
+timeout /t 2 /nobreak >nul
+echo  Agent running.
 
-:: ── Wait a moment then start overlay ────────
-timeout /t 3 /nobreak >nul
-
-echo  [4/4] Starting overlay...
-start "LockOn Overlay" cmd /k "set LOCKON_MAC_HOST=%LOCKON_MAC_HOST% && set LOCKON_MAC_PORT=%LOCKON_MAC_PORT% && %PY_CMD% overlay.py"
-
+:: ── Start overlay (foreground) ──────────────
+echo  Starting overlay...
 echo.
 echo  ========================================
-echo   All running! You can close this window.
+echo   Controls: F5=Boost  F9=Toggle  ESC=Exit
 echo  ========================================
 echo.
-echo  Dashboard: http://%LOCKON_MAC_HOST%:5174
-echo  Agent:     Streaming screen to Mac
-echo  Overlay:   Drawing detections on screen
+%PY% overlay.py
+
+:: ── Overlay closed, clean up ────────────────
 echo.
-echo  Controls:
-echo    F5  = Toggle FPS Boost
-echo    F9  = Toggle Overlay Visibility
-echo    ESC = Exit Overlay
-echo.
-pause
+echo  Overlay closed. Shutting down agent...
+taskkill /f /im python.exe /fi "WINDOWTITLE eq LockOn*" >nul 2>&1
+taskkill /f /im py.exe /fi "WINDOWTITLE eq LockOn*" >nul 2>&1
+echo  Done.
+timeout /t 2 /nobreak >nul
