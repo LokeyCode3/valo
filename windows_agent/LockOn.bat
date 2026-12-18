@@ -9,14 +9,23 @@ echo       Project LockOn - Launcher
 echo  ========================================
 echo.
 
-:: ── Find Python ─────────────────────────────
+:: ── Find Python (try every possible way) ────
 set PY=
-where py >nul 2>&1 && (set PY=py& goto :ok)
-where python3 >nul 2>&1 && (set PY=python3& goto :ok)
-where python >nul 2>&1 && (set PY=python& goto :ok)
+
+py --version >nul 2>&1 && (set PY=py& goto :ok)
+python --version >nul 2>&1 && (set PY=python& goto :ok)
+python3 --version >nul 2>&1 && (set PY=python3& goto :ok)
+
+if exist "C:\Windows\py.exe" (set PY=C:\Windows\py.exe& goto :ok)
+if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (set PY=%LOCALAPPDATA%\Programs\Python\Python312\python.exe& goto :ok)
+if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" (set PY=%LOCALAPPDATA%\Programs\Python\Python311\python.exe& goto :ok)
+if exist "%LOCALAPPDATA%\Programs\Python\Python310\python.exe" (set PY=%LOCALAPPDATA%\Programs\Python\Python310\python.exe& goto :ok)
+if exist "C:\Python312\python.exe" (set PY=C:\Python312\python.exe& goto :ok)
+if exist "C:\Python311\python.exe" (set PY=C:\Python311\python.exe& goto :ok)
+if exist "C:\Python310\python.exe" (set PY=C:\Python310\python.exe& goto :ok)
 
 color 0C
-echo  ERROR: Python not found.
+echo  ERROR: Python not found anywhere.
 echo  Download from https://www.python.org/downloads/
 echo  CHECK "Add Python to PATH" during install.
 pause
@@ -62,8 +71,8 @@ echo.
 
 :: ── Overlay closed, clean up ────────────────
 echo.
-echo  Overlay closed. Shutting down agent...
-taskkill /f /im python.exe /fi "WINDOWTITLE eq LockOn*" >nul 2>&1
-taskkill /f /im py.exe /fi "WINDOWTITLE eq LockOn*" >nul 2>&1
+echo  Overlay closed. Shutting down...
+taskkill /f /im python.exe >nul 2>&1
+taskkill /f /im py.exe >nul 2>&1
 echo  Done.
 timeout /t 2 /nobreak >nul
