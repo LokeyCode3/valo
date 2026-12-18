@@ -50,6 +50,11 @@ export const DEFAULT_SETTINGS = {
     showCrosshair: false,
     showConfidence: true,
     showVelocity: false,
+    showHud: true,
+    showFpsCounter: true,
+    showLatency: true,
+    showTargetCount: true,
+    showBoostStatus: true,
     espOpacity: 80,
     lineThickness: 2,
     personBoxColor: "#3B82F6",
@@ -94,6 +99,16 @@ export default function OverlaySettings({ settings, onChange }) {
 
                 <Slider label="ESP opacity" value={s.espOpacity} onChange={set("espOpacity")} min={10} max={100} step={5} suffix="%" />
                 <Slider label="Line thickness" value={s.lineThickness} onChange={set("lineThickness")} min={1} max={5} step={0.5} suffix="px" />
+
+                <div style={DIVIDER} />
+                <div style={{ fontSize: "11px", color: "#71717a", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "10px" }}>HUD</div>
+                <Toggle label="Show HUD" value={s.showHud} onChange={set("showHud")} />
+                <div style={{ opacity: s.showHud ? 1 : 0.4, pointerEvents: s.showHud ? "auto" : "none", paddingLeft: "12px" }}>
+                    <Toggle label="FPS counter" value={s.showFpsCounter} onChange={set("showFpsCounter")} />
+                    <Toggle label="Latency" value={s.showLatency} onChange={set("showLatency")} />
+                    <Toggle label="Target count" value={s.showTargetCount} onChange={set("showTargetCount")} />
+                    <Toggle label="Boost status" value={s.showBoostStatus} onChange={set("showBoostStatus")} />
+                </div>
             </div>
         </section>
     );

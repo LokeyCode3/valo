@@ -26,21 +26,18 @@ start "" "http://%LOCKON_MAC_HOST%:5174"
 echo  Dashboard opened.
 
 echo  Starting agent...
-start /b powershell -WindowStyle Hidden -Command "$env:LOCKON_MAC_HOST='%LOCKON_MAC_HOST%'; $env:LOCKON_MAC_PORT='%LOCKON_MAC_PORT%'; py agent.py"
+start /b powershell -WindowStyle Hidden -Command "Set-Location '%~dp0'; $env:LOCKON_MAC_HOST='%LOCKON_MAC_HOST%'; $env:LOCKON_MAC_PORT='%LOCKON_MAC_PORT%'; py agent.py"
 timeout /t 2 /nobreak >nul
 echo  Agent running.
 
 echo  Starting overlay...
 echo.
-echo  ========================================
-echo   Controls: F5=Boost  F9=Toggle  ESC=Exit
-echo  ========================================
+echo  Controls: F5=Boost  F9=Toggle  ESC=Exit
 echo.
-powershell -Command "$env:LOCKON_MAC_HOST='%LOCKON_MAC_HOST%'; $env:LOCKON_MAC_PORT='%LOCKON_MAC_PORT%'; py overlay.py"
+powershell -Command "Set-Location '%~dp0'; $env:LOCKON_MAC_HOST='%LOCKON_MAC_HOST%'; $env:LOCKON_MAC_PORT='%LOCKON_MAC_PORT%'; py overlay.py"
 
 echo.
-echo  Overlay closed. Shutting down...
+echo  Shutting down...
 taskkill /f /im python.exe >nul 2>&1
 taskkill /f /im py.exe >nul 2>&1
-echo  Done.
 timeout /t 2 /nobreak >nul

@@ -339,54 +339,38 @@ class Overlay:
         self.canvas.create_oval(cx - 2, cy - 2, cx + 2, cy + 2, fill=color, outline="", tags="hud")
 
     def _draw_hud(self):
+        s = self.settings
+        if not s.get("showHud", True):
+            return
+
         sw = self.screen_w
-        y = 12
+        x = 10
+        y = 8
+        items = []
 
-        # ── Top-left: FPS + Latency panel
-        self.canvas.create_rectangle(
-            0, 0, 320, 70, fill=C_HUD_BG, outline="", stipple="gray50", tags="hud",
-        )
+        if s.get("showFpsCounter", True):
+            fps_color = C_GREEN if self.pipeline_fps >= 30 else C_AMBER if self.pipeline_fps >= 15 else C_RED
+            items.append((f"{self.pipeline_fps:.0f} FPS", fps_color))
 
-        fps_color = C_GREEN if self.pipeline_fps >= 30 else C_AMBER if self.pipeline_fps >= 15 else C_RED
-        self.canvas.create_text(14, y, text="PIPELINE", fill=C_MUTED, font=("Consolas", 9), anchor="nw", tags="hud")
-        self.canvas.create_text(14, y + 14, text=f"{self.pipeline_fps:.0f} FPS", fill=fps_color, font=("Consolas", 18, "bold"), anchor="nw", tags="hud")
+        if s.get("showLatency", True):
+            lat_color = C_GREEN if self.pipeline_latency < 50 else C_AMBER if self.pipeline_latency < 100 else C_RED
+            items.append((f"{self.pipeline_latency:.0f}ms", lat_color))
 
-        lat_color = C_GREEN if self.pipeline_latency < 50 else C_AMBER if self.pipeline_latency < 100 else C_RED
-        self.canvas.create_text(130, y, text="LATENCY", fill=C_MUTED, font=("Consolas", 9), anchor="nw", tags="hud")
-        self.canvas.create_text(130, y + 14, text=f"{self.pipeline_latency:.0f}ms", fill=lat_color, font=("Consolas", 18, "bold"), anchor="nw", tags="hud")
+        if s.get("showTargetCount", True) and self.detection_count > 0:
+            items.append((f"{self.detection_count}T", C_WHITE))
 
-        self.canvas.create_text(240, y, text="OVERLAY", fill=C_MUTED, font=("Consolas", 9), anchor="nw", tags="hud")
-        self.canvas.create_text(240, y + 14, text=f"{self._overlay_fps} FPS", fill=C_WHITE, font=("Consolas", 18, "bold"), anchor="nw", tags="hud")
+        if items:
+            text = "  |  ".join(t for t, _ in items)
+            w = len(text) * 7 + 20
+            self.canvas.create_rectangle(0, 0, w, 28, fill=C_HUD_BG, outline="", stipple="gray50", tags="hud")
+            cur_x = x
+            for txt, color in items:
+                self.canvas.create_text(cur_x, y, text=txt, fill=color, font=("Consolas", 10, "bold"), anchor="nw", tags="hud")
+                cur_x += len(txt) * 7 + 21
 
-        self.canvas.create_text(14, y + 46, text=f"TARGETS: {self.detection_count}", fill=C_WHITE, font=("Consolas", 10), anchor="nw", tags="hud")
-
-        # ── Top-right: Connection + Boost + ESP status
-        self.canvas.create_rectangle(sw - 280, 0, sw, 90, fill=C_HUD_BG, outline="", stipple="gray50", tags="hud")
-
-        conn_text = "CONNECTED" if self.connected else "DISCONNECTED"
-        conn_color = C_GREEN if self.connected else C_RED
-        self.canvas.create_oval(sw - 268, y + 2, sw - 258, y + 12, fill=conn_color, outline="", tags="hud")
-        self.canvas.create_text(sw - 252, y, text=conn_text, fill=conn_color, font=("Consolas", 10, "bold"), anchor="nw", tags="hud")
-
-        boost_on = self._boost_active
-        boost_text = "FPS BOOST: ON" if boost_on else "FPS BOOST: OFF"
-        boost_color = C_BOOST_ON if boost_on else C_BOOST_OFF
-        self.canvas.create_text(sw - 268, y + 20, text=boost_text, fill=boost_color, font=("Consolas", 11, "bold"), anchor="nw", tags="hud")
-
-        if boost_on and self.booster:
-            status = self.booster.get_status()
-            self.canvas.create_text(sw - 268, y + 38, text=f"{status['count']} optimizations active", fill=C_BOOST_ON, font=("Consolas", 9), anchor="nw", tags="hud")
-        else:
-            self.canvas.create_text(sw - 268, y + 38, text="Press F5 to activate", fill=C_MUTED, font=("Consolas", 9), anchor="nw", tags="hud")
-
-        esp_on = self.settings.get("espEnabled", True)
-        esp_text = "ESP: ON" if esp_on else "ESP: OFF"
-        esp_color = C_GREEN if esp_on else C_RED
-        self.canvas.create_text(sw - 268, y + 56, text=esp_text, fill=esp_color, font=("Consolas", 10, "bold"), anchor="nw", tags="hud")
-
-        # ── Bottom bar: controls
-        self.canvas.create_rectangle(sw / 2 - 200, self.screen_h - 30, sw / 2 + 200, self.screen_h, fill=C_HUD_BG, outline="", stipple="gray50", tags="hud")
-        self.canvas.create_text(sw / 2, self.screen_h - 15, text="F5 Boost  |  F9 Toggle  |  ESC Exit", fill=C_MUTED, font=("Consolas", 10), anchor="center", tags="hud")
+        if s.get("showBoostStatus", True) and self._boost_active:
+            self.canvas.create_rectangle(sw - 90, 0, sw, 28, fill=C_HUD_BG, outline="", stipple="gray50", tags="hud")
+            self.canvas.create_text(sw - 80, y, text="BOOST", fill=C_BOOST_ON, font=("Consolas", 10, "bold"), anchor="nw", tags="hud")
 
     def run(self):
         print(f"╔══════════════════════════════════════╗")
