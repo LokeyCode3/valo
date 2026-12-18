@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 
-const WS_URL = import.meta.env.VITE_WS_URL || "ws://localhost:8000/ws/dashboard";
+const WS_URL = import.meta.env.VITE_WS_URL || `ws://${window.location.hostname}:8000/ws/dashboard`;
 
 export default function LivePreview({ onDetection }) {
     const wsRef = useRef(null);

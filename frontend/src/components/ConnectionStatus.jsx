@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const API = import.meta.env.VITE_API_URL || `http://${window.location.hostname}:8000`;
 
 export default function ConnectionStatus() {
     const [status, setStatus] = useState(null);

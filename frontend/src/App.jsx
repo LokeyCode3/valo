@@ -9,7 +9,7 @@ import PerformanceGraphs from "./components/PerformanceGraphs.jsx";
 import ConnectionStatus from "./components/ConnectionStatus.jsx";
 import OverlaySettings, { DEFAULT_SETTINGS } from "./components/OverlaySettings.jsx";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const API_BASE_URL = import.meta.env.VITE_API_URL || `http://${window.location.hostname}:8000`;
 const ALLOWED_EXTENSIONS = [".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"];
 
 const TABS = [
