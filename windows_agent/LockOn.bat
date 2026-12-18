@@ -9,29 +9,35 @@ echo       Project LockOn - Launcher
 echo  ========================================
 echo.
 
-:: ── Find Python (try every possible way) ────
-set PY=
+:: ── Find Python ─────────────────────────────
+:: Hardcoded path for this machine first
+set "PY=C:\Users\Manoj\AppData\Local\Programs\Python Launcher\py.exe"
+if exist "%PY%" goto :ok
 
-if exist "%LOCALAPPDATA%\Programs\Python Launcher\py.exe" (set "PY=%LOCALAPPDATA%\Programs\Python Launcher\py.exe"& goto :ok)
+:: Fallbacks
+set "PY=C:\Windows\py.exe"
+if exist "%PY%" goto :ok
 
-py --version >nul 2>&1 && (set PY=py& goto :ok)
-python --version >nul 2>&1 && (set PY=python& goto :ok)
-python3 --version >nul 2>&1 && (set PY=python3& goto :ok)
+for %%P in (py.exe python.exe python3.exe) do (
+    for /f "delims=" %%F in ('where %%P 2^>nul') do (
+        set "PY=%%F"
+        goto :ok
+    )
+)
 
-if exist "C:\Windows\py.exe" (set PY=C:\Windows\py.exe& goto :ok)
-if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (set "PY=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"& goto :ok)
-if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" (set "PY=%LOCALAPPDATA%\Programs\Python\Python311\python.exe"& goto :ok)
-if exist "%LOCALAPPDATA%\Programs\Python\Python310\python.exe" (set "PY=%LOCALAPPDATA%\Programs\Python\Python310\python.exe"& goto :ok)
+for %%V in (312 311 310 39) do (
+    set "PY=C:\Users\Manoj\AppData\Local\Programs\Python\Python%%V\python.exe"
+    if exist "!PY!" goto :ok
+)
 
 color 0C
-echo  ERROR: Python not found anywhere.
+echo  ERROR: Python not found.
 echo  Download from https://www.python.org/downloads/
-echo  CHECK "Add Python to PATH" during install.
 pause
 exit /b 1
 
 :ok
-echo  Python: %PY%
+echo  Python: "%PY%"
 
 :: ── Config ──────────────────────────────────
 set LOCKON_MAC_HOST=192.168.1.8
@@ -55,7 +61,7 @@ echo  Dashboard opened in browser.
 
 :: ── Start agent in background ───────────────
 echo  Starting agent...
-start /b "" %PY% agent.py >nul 2>&1
+start /b "" "%PY%" agent.py >nul 2>&1
 timeout /t 2 /nobreak >nul
 echo  Agent running.
 
@@ -66,7 +72,7 @@ echo  ========================================
 echo   Controls: F5=Boost  F9=Toggle  ESC=Exit
 echo  ========================================
 echo.
-%PY% overlay.py
+"%PY%" overlay.py
 
 :: ── Overlay closed, clean up ────────────────
 echo.
