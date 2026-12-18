@@ -1,0 +1,33 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+
+# Model weights
+*.pt
+*.onnx
+
+# Uploads & generated
+backend/uploads/
+backend/*.db
+sample_videos/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Claude config
+.claude/
+
+# Misc
+windows_overlay/
