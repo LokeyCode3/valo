@@ -36,13 +36,13 @@ start "" "http://%LOCKON_MAC_HOST%:5174"
 :: ── Start the screen capture agent ──────────
 echo  [3/4] Starting screen capture agent...
 cd /d "%~dp0"
-start "LockOn Agent" cmd /k "set LOCKON_MAC_HOST=%LOCKON_MAC_HOST% && set LOCKON_MAC_PORT=%LOCKON_MAC_PORT% && python agent.py"
+start "LockOn Agent" cmd /k "set LOCKON_MAC_HOST=%LOCKON_MAC_HOST% && set LOCKON_MAC_PORT=%LOCKON_MAC_PORT% && py agent.py"
 
 :: ── Wait a moment then start overlay ────────
 timeout /t 3 /nobreak >nul
 
 echo  [4/4] Starting overlay...
-start "LockOn Overlay" cmd /k "set LOCKON_MAC_HOST=%LOCKON_MAC_HOST% && set LOCKON_MAC_PORT=%LOCKON_MAC_PORT% && python overlay.py"
+start "LockOn Overlay" cmd /k "set LOCKON_MAC_HOST=%LOCKON_MAC_HOST% && set LOCKON_MAC_PORT=%LOCKON_MAC_PORT% && py overlay.py"
 
 echo.
 echo  ========================================
